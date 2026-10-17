@@ -19,7 +19,7 @@ export function AuthShell({ children, cta }) {
         <Logo />
         <div className="relative max-w-md">
           <h2 className="font-display text-[3.25rem] leading-[1.05] text-foreground">
-            Know where every rupee went.
+            Know where your money goes.
           </h2>
           <ul className="mt-8 space-y-3 text-sm text-muted-foreground">
             {POINTS.map((point) => (

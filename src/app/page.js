@@ -19,7 +19,7 @@ import {
   Zap,
   CheckCircle2,
   Lock,
-  ChevronDown,
+  Plus,
   Layers,
   PieChart,
   Bot,
@@ -44,7 +44,7 @@ const FEATURES = [
   },
   {
     icon: Sparkles,
-    badge: 'Gemini AI Assistant',
+    badge: 'AI Assistant',
     title: 'An advisor that knows your numbers',
     body: 'Ask complex finance questions in plain language, analyze past patterns, and receive automated monthly reviews highlighting strengths and risks.',
   },
@@ -255,9 +255,9 @@ export default function Home() {
 
           <div className="relative z-10">
             {/* Pill tag */}
-            <Reveal eager variant="scale" className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary backdrop-blur-md">
-              <Sparkles className="size-3.5" />
-              <span>Personal Finance 2.0 with Gemini AI</span>
+            <Reveal eager variant="scale" className="mb-6 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-1.5 text-xs font-semibold text-primary backdrop-blur-md shadow-sm shadow-primary/10 hover:bg-primary/15 transition-colors cursor-default">
+              <Sparkles className="size-3.5 animate-pulse" />
+              <span>Personal Finance 2.0</span>
             </Reveal>
 
             <Reveal as="h1" eager variant="depth" delay={70} className="font-display text-[3.25rem] font-bold leading-[1.04] tracking-tight text-foreground sm:text-[4.25rem] lg:text-[4.75rem]">
@@ -265,30 +265,41 @@ export default function Home() {
             </Reveal>
 
             <Reveal as="p" eager variant="up" delay={160} className="mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg">
-              Track every rupee, visualize spending breakdown, and let an intelligent AI advisor analyze your patterns
+              Track your money, visualize spending breakdown, and let an intelligent AI advisor analyze your patterns
               without the chaos of traditional finance apps.
             </Reveal>
 
             <Reveal eager variant="up" delay={240} className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Button asChild size="lg" className="rounded-full px-7 shadow-lg shadow-primary/20">
+              {/* Primary CTA — lift + glow + arrow nudge on hover */}
+              <Button
+                asChild
+                size="lg"
+                className="group rounded-full px-7 shadow-lg shadow-primary/25 hover:shadow-xl hover:shadow-primary/40 hover:-translate-y-0.5 hover:scale-[1.03] transition-all duration-200"
+              >
                 <Link href="/register">
                   Start tracking free
-                  <ArrowRight className="ml-1 size-4" />
+                  <ArrowRight className="ml-1 size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" size="lg" className="rounded-full px-6">
+              {/* Secondary CTA — border glow + subtle lift */}
+              <Button
+                asChild
+                variant="outline"
+                size="lg"
+                className="rounded-full px-6 hover:border-primary/60 hover:text-primary hover:bg-primary/5 hover:-translate-y-0.5 hover:shadow-md hover:shadow-primary/10 transition-all duration-200"
+              >
                 <Link href="/login">Live demo</Link>
               </Button>
             </Reveal>
 
-            {/* Micro proof badges */}
-            <Reveal eager variant="fade" delay={320} className="mt-10 flex items-center gap-6 text-xs text-subtle-foreground">
-              <span className="flex items-center gap-1.5">
-                <ShieldCheck className="size-4 text-emerald-500" />
+            {/* Micro proof badges — styled as mini capsules */}
+            <Reveal eager variant="fade" delay={320} className="mt-10 flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/8 px-3 py-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                <ShieldCheck className="size-3.5" />
                 Zero Bank Links Required
               </span>
-              <span className="flex items-center gap-1.5">
-                <Zap className="size-4 text-amber-500" />
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/20 bg-amber-500/8 px-3 py-1 text-xs font-medium text-amber-600 dark:text-amber-400">
+                <Zap className="size-3.5" />
                 Instant Setup in 30s
               </span>
             </Reveal>
@@ -318,18 +329,28 @@ export default function Home() {
                   key={feature.title}
                   variant="depth"
                   delay={i * 90}
-                  className="group relative flex flex-col justify-between rounded-2xl border border-border-strong bg-card/75 backdrop-blur-sm p-6 shadow-sm hover:shadow-md hover:border-primary/40 transition-all duration-300"
+                  className="group relative flex flex-col rounded-2xl border border-border-strong bg-card/80 backdrop-blur-sm p-6 shadow-sm overflow-hidden
+                    hover:border-primary/50 hover:shadow-lg hover:shadow-primary/8 hover:-translate-y-1
+                    transition-all duration-300"
                 >
+                  {/* Glowing bottom accent bar that slides up on hover */}
+                  <span className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  {/* Subtle radial glow in the corner */}
+                  <span className="pointer-events-none absolute -top-10 -right-10 size-32 rounded-full bg-primary/0 group-hover:bg-primary/8 blur-2xl transition-all duration-500" />
+
                   <div>
                     <div className="flex items-center justify-between">
-                      <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary ring-1 ring-border group-hover:scale-105 transition-transform">
-                        <Icon className="size-5" />
+                      <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-primary ring-1 ring-border
+                        group-hover:scale-110 group-hover:ring-primary/40 group-hover:bg-primary/10 group-hover:shadow-md group-hover:shadow-primary/20
+                        transition-all duration-300">
+                        <Icon className="size-5 transition-transform duration-300 group-hover:rotate-6" />
                       </span>
-                      <span className="text-[0.6875rem] font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
+                      <span className="text-[0.6875rem] font-semibold text-muted-foreground bg-muted px-2 py-0.5 rounded-full
+                        group-hover:bg-primary/10 group-hover:text-primary transition-colors duration-300">
                         {feature.badge}
                       </span>
                     </div>
-                    <h3 className="mt-5 text-base font-semibold text-foreground tracking-tight">{feature.title}</h3>
+                    <h3 className="mt-5 text-base font-semibold text-foreground tracking-tight group-hover:text-primary transition-colors duration-300">{feature.title}</h3>
                     <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
                   </div>
                 </Reveal>
@@ -409,7 +430,7 @@ export default function Home() {
 
         {/* FAQ Section */}
         <section className="mx-auto w-full max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-          <div className="text-center mb-10">
+          <div className="text-center mb-12">
             <Reveal as="h2" variant="depth" className="font-display text-3xl font-bold tracking-tight text-foreground">
               Frequently asked questions
             </Reveal>
@@ -422,20 +443,47 @@ export default function Home() {
             {FAQ_ITEMS.map((item, index) => {
               const isOpen = openFaq === index;
               return (
-                <Reveal key={index} variant="up" delay={index * 70} className="rounded-xl border border-border bg-card overflow-hidden">
+                <Reveal
+                  key={index}
+                  variant="up"
+                  delay={index * 70}
+                  className={`rounded-2xl border bg-card overflow-hidden transition-all duration-300 ${
+                    isOpen
+                      ? 'border-primary/40 shadow-md shadow-primary/8'
+                      : 'border-border hover:border-border-strong'
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : index)}
-                    className="flex w-full items-center justify-between p-4 text-left font-medium text-sm text-foreground hover:bg-muted/40 transition-colors"
+                    className="group flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-muted/30"
                   >
-                    <span>{item.q}</span>
-                    <ChevronDown className={`size-4 text-muted-foreground transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                    <span className={`text-sm font-medium leading-snug transition-colors duration-200 ${
+                      isOpen ? 'text-primary' : 'text-foreground group-hover:text-foreground'
+                    }`}>
+                      {item.q}
+                    </span>
+                    {/* + / × toggle */}
+                    <span className={`flex shrink-0 size-6 items-center justify-center rounded-full border transition-all duration-300 ${
+                      isOpen
+                        ? 'border-primary/50 bg-primary/10 text-primary rotate-45'
+                        : 'border-border-strong bg-muted text-muted-foreground group-hover:border-primary/40 group-hover:text-primary'
+                    }`}>
+                      <Plus className="size-3.5" />
+                    </span>
                   </button>
-                  {isOpen && (
-                    <div className="px-4 pb-4 pt-1 text-sm text-muted-foreground leading-relaxed border-t border-border/40">
-                      {item.a}
+
+                  {/* Smooth CSS grid-rows animation via .faq-grid utility */}
+                  <div
+                    className="faq-grid"
+                    data-open={isOpen ? 'true' : 'false'}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="border-t border-border/40 px-5 pb-5 pt-3 text-sm leading-relaxed text-muted-foreground">
+                        {item.a}
+                      </div>
                     </div>
-                  )}
+                  </div>
                 </Reveal>
               );
             })}

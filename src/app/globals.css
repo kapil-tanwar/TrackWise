@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "locomotive-scroll/dist/locomotive-scroll.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -236,7 +237,9 @@
   }
 
   /* The pseudo-element is 3× the button width so the shimmer
-     band fully enters and exits the button during the animation */
+     band fully enters and exits the button during the animation.
+     We reset animation to none when NOT hovered so the keyframe
+     re-fires fresh on every subsequent hover. */
   [data-slot="button"]::before {
     content: '';
     position: absolute;
@@ -244,15 +247,16 @@
     left: -100%;
     width: 300%;
     height: 100%;
-    /* Bright center band — opaque enough to see on all variants */
     background: linear-gradient(
       100deg,
-      transparent     20%,
-      rgba(255,255,255,0.42) 40%,
-      rgba(255,255,255,0.58) 50%,
-      rgba(255,255,255,0.42) 60%,
-      transparent     80%
+      transparent     18%,
+      rgba(255,255,255,0.5)  38%,
+      rgba(255,255,255,0.65) 50%,
+      rgba(255,255,255,0.5)  62%,
+      transparent     82%
     );
+    /* Parked off-screen left, animation reset so it re-fires each hover */
+    animation: none;
     transform: translateX(-55%);
     pointer-events: none;
     border-radius: inherit;
@@ -333,6 +337,19 @@
     font-weight: 400;
     letter-spacing: -0.015em;
   }
+
+  /* Custom duration not in Tailwind defaults */
+  .duration-350 {
+    transition-duration: 350ms;
+  }
+
+  /* FAQ grid-rows accordion — parent uses grid, child uses overflow-hidden */
+  .faq-grid {
+    display: grid;
+    transition: grid-template-rows 350ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .faq-grid[data-open="true"]  { grid-template-rows: 1fr; }
+  .faq-grid[data-open="false"] { grid-template-rows: 0fr; }
 
   .surface-grid {
     background-image:
