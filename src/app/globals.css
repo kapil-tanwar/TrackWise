@@ -227,6 +227,46 @@
     transition-timing-function: var(--ease-out-quint);
   }
 
+  /* ── Button wave hover effect ───────────────────────────────────
+     A translucent shimmer sweeps left→right on hover for all
+     [data-slot="button"] elements (Radix / shadcn Button). */
+  [data-slot="button"] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* The pseudo-element is 3× the button width so the shimmer
+     band fully enters and exits the button during the animation */
+  [data-slot="button"]::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 300%;
+    height: 100%;
+    /* Bright center band — opaque enough to see on all variants */
+    background: linear-gradient(
+      100deg,
+      transparent     20%,
+      rgba(255,255,255,0.42) 40%,
+      rgba(255,255,255,0.58) 50%,
+      rgba(255,255,255,0.42) 60%,
+      transparent     80%
+    );
+    transform: translateX(-55%);
+    pointer-events: none;
+    border-radius: inherit;
+  }
+
+  [data-slot="button"]:not(:disabled):hover::before {
+    animation: btn-wave 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes btn-wave {
+    from { transform: translateX(-55%); }
+    to   { transform: translateX(30%); }
+  }
+
   button:not(:disabled):hover,
   [role="button"]:not([aria-disabled="true"]):hover {
     cursor: pointer;
@@ -312,6 +352,71 @@
     animation-delay: calc(var(--i, 0) * 55ms);
   }
 
+  /* Scroll-triggered materialize. Hidden state has no transform so
+     IntersectionObserver measures real layout boxes, one section at a time. */
+  .reveal {
+    --reveal-delay: 0ms;
+    --reveal-dur: 550ms;
+    opacity: 0;
+    transform-origin: 50% 88%;
+    backface-visibility: hidden;
+  }
+
+  .reveal.is-in {
+    animation-duration: var(--reveal-dur);
+    animation-timing-function: var(--ease-out-quint);
+    animation-delay: var(--reveal-delay);
+    animation-fill-mode: both;
+    animation-name: reveal-up;
+  }
+
+  .reveal-depth.is-in { animation-name: reveal-depth; }
+  .reveal-scale.is-in { animation-name: reveal-scale; }
+  .reveal-fade.is-in { animation-name: reveal-fade; }
+  .reveal-left.is-in { animation-name: reveal-left; }
+  .reveal-right.is-in { animation-name: reveal-right; }
+
+  @keyframes reveal-up {
+    from { opacity: 0; transform: translate3d(0, 28px, 0) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes reveal-depth {
+    from { opacity: 0; transform: perspective(920px) translate3d(0, 32px, 0) rotateX(5.5deg) scale(0.96); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes reveal-scale {
+    from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.94); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes reveal-fade {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  @keyframes reveal-left {
+    from { opacity: 0; transform: translate3d(-22px, 14px, 0) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes reveal-right {
+    from { opacity: 0; transform: translate3d(22px, 14px, 0) scale(0.985); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  @keyframes reveal-kid {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 12px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .reveal-kids.is-in > * {
+    animation: reveal-kid 640ms var(--ease-out-quint) both;
+    animation-delay: calc(var(--reveal-delay, 0ms) + (var(--i, 0) * 68ms));
+  }
+
   @keyframes page-in {
     from { opacity: 0; transform: translateY(4px); }
     to   { opacity: 1; transform: none; }
@@ -351,6 +456,31 @@
     0%, 60%, 100% { opacity: 0.25; transform: translateY(0); }
     30% { opacity: 1; transform: translateY(-2px); }
   }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(0.5deg); }
+  }
+  .animate-float {
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float-delayed {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-10px) rotate(-0.5deg); }
+  }
+  .animate-float-delayed {
+    animation: float-delayed 7s ease-in-out infinite;
+    animation-delay: 2s;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.65; transform: scale(1.08); }
+  }
+  .animate-pulse-glow {
+    animation: pulse-glow 8s ease-in-out infinite;
+  }
 }
 
 /* Smooth cross-fade between themes (progressive enhancement) */
@@ -370,6 +500,19 @@
     animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  .reveal,
+  .reveal.is-in {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    will-change: auto !important;
+    transition: none !important;
+  }
+  .reveal-kids.is-in > * {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
   }
   ::view-transition-group(*),
   ::view-transition-old(*),
