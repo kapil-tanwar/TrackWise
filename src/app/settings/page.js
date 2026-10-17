@@ -3,23 +3,26 @@
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Navigation } from '@/components/navigation';
+import { AppShell } from '@/components/app-shell';
+import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select } from '@/components/ui/select';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { 
-  User, 
-  Mail, 
-  DollarSign, 
-  Target,
-  Save,
-  Eye,
-  EyeOff
-} from 'lucide-react';
+import { User, Mail, Save, Eye, EyeOff, Lock, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageLoading } from '@/components/loading';
+
+function Field({ icon: Icon, children }) {
+  return (
+    <div className="relative">
+      {Icon && <Icon className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" />}
+      {children}
+    </div>
+  );
+}
 
 export default function SettingsPage() {
   const { data: session, status } = useSession();
@@ -164,7 +167,7 @@ export default function SettingsPage() {
   };
 
   if (status === 'loading' || loading) {
-    return <PageLoading text="Loading settings..." />;
+    return <PageLoading text="Loading settings…" />;
   }
 
   if (!session) {
@@ -172,261 +175,172 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <Navigation />
-      
-      <main className="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-[#0F899B]">
-              Settings
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Manage your account and preferences
+    <AppShell width="max-w-3xl">
+      <PageHeader title="Settings" description="Manage your account and preferences." />
+
+      {isDemo && (
+        <div role="note" className="rise mb-6 flex items-start gap-3 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3.5" style={{ '--i': 1 }}>
+          <Lock className="mt-0.5 size-4 shrink-0 text-warn" />
+          <div>
+            <p className="text-sm font-semibold text-warn">Demo account is read-only</p>
+            <p className="mt-0.5 text-sm text-foreground/80">
+              Profile and password changes are disabled so every visitor can use the demo.
             </p>
           </div>
-
-          {isDemo && (
-            <div className="mb-6 flex items-start gap-3 rounded-lg border border-amber-300 bg-amber-50 dark:border-amber-700 dark:bg-amber-950/40 px-4 py-3">
-              <span className="text-xl leading-tight">🔒</span>
-              <div>
-                <p className="font-semibold text-amber-800 dark:text-amber-300 text-sm">Demo Account — Read Only</p>
-                <p className="text-amber-700 dark:text-amber-400 text-sm mt-0.5">
-                  Profile and password changes are disabled for the demo account so all visitors can access it.
-                </p>
-              </div>
-            </div>
-          )}
-
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <User className="h-5 w-5" />
-                  Profile Information
-                </CardTitle>
-                <CardDescription>
-                  Update your personal information and preferences
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSaveProfile} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full Name</Label>
-                      <div className="relative">
-                        <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <Input
-                          id="name"
-                          name="name"
-                          type="text"
-                          value={formData.name}
-                          onChange={handleChange}
-                          className="pl-10"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Email</Label>
-                      <div className="relative">
-                        <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <Input
-                          id="email"
-                          name="email"
-                          type="email"
-                          value={formData.email}
-                          disabled
-                          className="pl-10 bg-gray-100 dark:bg-gray-800"
-                        />
-                      </div>
-                      <p className="text-xs text-gray-500">
-                        Email cannot be changed
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="currency">Currency</Label>
-                      <select
-                        id="currency"
-                        name="currency"
-                        value={formData.currency}
-                        onChange={handleChange}
-                        className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      >
-                        <option value="USD">USD ($)</option>
-                        <option value="EUR">EUR (€)</option>
-                        <option value="GBP">GBP (£)</option>
-                        <option value="JPY">JPY (¥)</option>
-                        <option value="CAD">CAD (C$)</option>
-                        <option value="AUD">AUD (A$)</option>
-                        <option value="INR">INR (₹)</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="budgetLimit">Monthly Budget Limit</Label>
-                      <div className="relative">
-                        <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                        <Input
-                          id="budgetLimit"
-                          name="budgetLimit"
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="0.00"
-                          value={formData.budgetLimit}
-                          onChange={handleChange}
-                          className="pl-10"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end">
-                    <Button type="submit" disabled={saving || isDemo} title={isDemo ? 'Disabled for demo account' : undefined}>
-                      <Save className="h-4 w-4 mr-2" />
-                      {saving ? 'Saving...' : 'Save Changes'}
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
-
-        
-            <Card>
-              <CardHeader>
-                <CardTitle>Change Password</CardTitle>
-                <CardDescription>
-                  Update your account password
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleChangePassword} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="currentPassword">Current Password</Label>
-                    <div className="relative">
-                      <Input
-                        id="currentPassword"
-                        name="currentPassword"
-                        type={showPassword ? 'text' : 'password'}
-                        value={formData.currentPassword}
-                        onChange={handleChange}
-                        required
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
-                      >
-                        {showPassword ? <EyeOff /> : <Eye />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="newPassword">New Password</Label>
-                      <Input
-                        id="newPassword"
-                        name="newPassword"
-                        type="password"
-                        value={formData.newPassword}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                      <Input
-                        id="confirmPassword"
-                        name="confirmPassword"
-                        type="password"
-                        value={formData.confirmPassword}
-                        onChange={handleChange}
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex justify-end">
-                    <Button type="submit" disabled={saving || isDemo} title={isDemo ? 'Disabled for demo account' : undefined}>
-                      <Save className="h-4 w-4 mr-2" />
-                      {saving ? 'Changing...' : 'Change Password'}
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader>
-                <CardTitle>Appearance</CardTitle>
-                <CardDescription>
-                  Customize the look and feel of the application
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-medium">Theme</h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-400">
-                      Switch between light and dark mode
-                    </p>
-                  </div>
-                  <ThemeToggle />
-                </div>
-              </CardContent>
-            </Card>
-
-            {user && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Target className="h-5 w-5" />
-                    Your Progress
-                  </CardTitle>
-                  <CardDescription>
-                    Your current level and statistics
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-yellow-300">
-                        Level {user.level}
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
-                        Current Level
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-blue-300">
-                        {user.xp} XP
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
-                        Total Experience
-                      </div>
-                    </div>
-                    <div className="text-center">
-                      <div className="text-2xl font-bold text-purple-300">
-                        {user.streak} days
-                      </div>
-                      <div className="text-sm text-gray-600 dark:text-gray-400">
-                        Current Streak
-                      </div>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            )}
-          </div>
         </div>
-      </main>
-    </div>
+      )}
+
+      <div className="space-y-5">
+        <Card className="rise" style={{ '--i': 1 }}>
+          <CardHeader>
+            <CardTitle>Profile</CardTitle>
+            <CardDescription>Your name, currency and monthly budget.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSaveProfile} className="space-y-5">
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="name">Full name</Label>
+                  <Field icon={User}>
+                    <Input id="name" name="name" type="text" value={formData.name} onChange={handleChange} className="pl-10" required />
+                  </Field>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="email">Email</Label>
+                  <Field icon={Mail}>
+                    <Input id="email" name="email" type="email" value={formData.email} disabled className="pl-10" />
+                  </Field>
+                  <p className="text-xs text-subtle-foreground">Email can&apos;t be changed.</p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="currency">Currency</Label>
+                  <Select id="currency" name="currency" value={formData.currency} onChange={handleChange}>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="JPY">JPY (¥)</option>
+                    <option value="CAD">CAD (C$)</option>
+                    <option value="AUD">AUD (A$)</option>
+                    <option value="INR">INR (₹)</option>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="budgetLimit">Monthly budget limit</Label>
+                  <Input
+                    id="budgetLimit"
+                    name="budgetLimit"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value={formData.budgetLimit}
+                    onChange={handleChange}
+                    className="num"
+                  />
+                </div>
+              </div>
+
+              <div className="flex justify-end border-t pt-5">
+                <Button type="submit" disabled={saving || isDemo} title={isDemo ? 'Disabled for demo account' : undefined}>
+                  {saving ? <Loader2 className="animate-spin" /> : <Save />}
+                  {saving ? 'Saving…' : 'Save changes'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="rise" style={{ '--i': 2 }}>
+          <CardHeader>
+            <CardTitle>Password</CardTitle>
+            <CardDescription>Use at least 6 characters.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleChangePassword} className="space-y-5">
+              <div className="space-y-2">
+                <Label htmlFor="currentPassword">Current password</Label>
+                <div className="relative">
+                  <Input
+                    id="currentPassword"
+                    name="currentPassword"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    value={formData.currentPassword}
+                    onChange={handleChange}
+                    className="pr-10"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-subtle-foreground hover:bg-muted hover:text-foreground"
+                  >
+                    {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="newPassword">New password</Label>
+                  <Input id="newPassword" name="newPassword" type="password" autoComplete="new-password" value={formData.newPassword} onChange={handleChange} required />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="confirmPassword">Confirm new password</Label>
+                  <Input id="confirmPassword" name="confirmPassword" type="password" autoComplete="new-password" value={formData.confirmPassword} onChange={handleChange} required />
+                </div>
+              </div>
+
+              <div className="flex justify-end border-t pt-5">
+                <Button type="submit" disabled={saving || isDemo} title={isDemo ? 'Disabled for demo account' : undefined}>
+                  {saving ? <Loader2 className="animate-spin" /> : <Save />}
+                  {saving ? 'Changing…' : 'Change password'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+
+        <Card className="rise" style={{ '--i': 3 }}>
+          <CardContent className="flex items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-semibold">Appearance</h3>
+              <p className="mt-1 text-sm text-muted-foreground">Switch between light and dark theme.</p>
+            </div>
+            <ThemeToggle className="border border-border-strong" />
+          </CardContent>
+        </Card>
+
+        {user && (
+          <Card className="rise" style={{ '--i': 4 }}>
+            <CardHeader>
+              <CardTitle>Your progress</CardTitle>
+              <CardDescription>Level, XP and streak.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <dl className="grid grid-cols-3 divide-x rounded-lg border bg-surface">
+                {[
+                  { label: 'Level', value: user.level },
+                  { label: 'Total XP', value: user.xp },
+                  { label: 'Streak', value: `${user.streak} days` },
+                ].map((item) => (
+                  <div key={item.label} className="px-4 py-4 text-center">
+                    <dd className="num text-xl font-semibold">{item.value}</dd>
+                    <dt className="mt-1 text-xs text-muted-foreground">{item.label}</dt>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </AppShell>
   );
 }

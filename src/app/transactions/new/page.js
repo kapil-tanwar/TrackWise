@@ -3,22 +3,18 @@
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { Navigation } from '@/components/navigation';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AppShell } from '@/components/app-shell';
+import { PageHeader } from '@/components/page-header';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { 
-  ArrowLeft, 
-  TrendingUp, 
-  TrendingDown,
-  DollarSign,
-  Calendar,
-  Tag,
-  FileText
-} from 'lucide-react';
+import { Select } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ArrowLeft, ArrowDownLeft, ArrowUpRight, Loader2 } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 
 const INCOME_CATEGORIES = [
   'Salary', 'Freelance', 'Investment', 'Business', 'Gift', 'Other'
@@ -90,158 +86,132 @@ export default function NewTransactionPage() {
   };
 
   const categories = formData.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const isIncome = formData.type === 'income';
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-900">
-      <Navigation />
-      
-      <main className="max-w-2xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          
-          <div className="flex items-center mb-8">
-            <Link href="/transactions">
-              <Button variant="outline" size="sm" className="mr-4">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Back
-              </Button>
-            </Link>
-            <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-                Add Transaction
-              </h1>
-              <p className="text-gray-600 dark:text-gray-400 mt-1">
-                Record a new income or expense
-              </p>
+    <AppShell width="max-w-2xl">
+      <Button asChild variant="ghost" size="sm" className="-ml-2 mb-4 text-muted-foreground">
+        <Link href="/transactions">
+          <ArrowLeft />
+          Transactions
+        </Link>
+      </Button>
+
+      <PageHeader
+        title="Add transaction"
+        description="Record a new income or expense."
+      />
+
+      <Card className="rise" style={{ '--i': 1 }}>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="space-y-2">
+              <Label id="type-label">Type</Label>
+              <div role="group" aria-labelledby="type-label" className="grid grid-cols-2 gap-1 rounded-lg border bg-surface p-1">
+                {[
+                  { value: 'expense', label: 'Expense', icon: ArrowUpRight, tone: 'text-expense' },
+                  { value: 'income', label: 'Income', icon: ArrowDownLeft, tone: 'text-income' },
+                ].map(({ value, label, icon: Icon, tone }) => {
+                  const active = formData.type === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFormData(prev => ({ ...prev, type: value, category: '' }))}
+                      className={cn(
+                        'flex h-9 items-center justify-center gap-2 rounded-md text-sm font-medium',
+                        active
+                          ? 'bg-raised text-foreground shadow-[var(--highlight),var(--shadow-1)] ring-1 ring-border'
+                          : 'text-muted-foreground hover:text-foreground'
+                      )}
+                    >
+                      <Icon className={cn('size-4', active && tone)} />
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Transaction Details</CardTitle>
-              <CardDescription>
-                Fill in the details of your transaction
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                
-                <div className="space-y-2">
-                  <Label>Transaction Type</Label>
-                  <div className="flex space-x-4">
-                    <Button
-                      type="button"
-                      variant={formData.type === 'income' ? 'default' : 'outline'}
-                      onClick={() => setFormData(prev => ({ ...prev, type: 'income', category: '' }))}
-                      className="flex items-center gap-2"
-                    >
-                      <TrendingUp className="h-4 w-4" />
-                      Income
-                    </Button>
-                    <Button
-                      type="button"
-                      variant={formData.type === 'expense' ? 'default' : 'outline'}
-                      onClick={() => setFormData(prev => ({ ...prev, type: 'expense', category: '' }))}
-                      className="flex items-center gap-2"
-                    >
-                      <TrendingDown className="h-4 w-4" />
-                      Expense
-                    </Button>
-                  </div>
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="amount">Amount</Label>
+                <div className="relative">
+                  <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm font-medium text-subtle-foreground">₹</span>
+                  <Input
+                    id="amount"
+                    name="amount"
+                    type="number"
+                    inputMode="decimal"
+                    step="0.01"
+                    min="0"
+                    placeholder="0.00"
+                    value={formData.amount}
+                    onChange={handleChange}
+                    className={cn('num pl-8 text-lg font-medium md:text-base', isIncome ? 'focus-visible:border-income/60' : '')}
+                    required
+                  />
                 </div>
+              </div>
 
-                
-                <div className="space-y-2">
-                  <Label htmlFor="category">Category *</Label>
-                  <div className="relative">
-                    <Tag className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <select
-                      id="category"
-                      name="category"
-                      value={formData.category}
-                      onChange={handleChange}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      required
-                    >
-                      <option value="">Select a category</option>
-                      {categories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
+              <div className="space-y-2">
+                <Label htmlFor="date">Date</Label>
+                <Input
+                  id="date"
+                  name="date"
+                  type="date"
+                  value={formData.date}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
+            </div>
 
-                
-                <div className="space-y-2">
-                  <Label htmlFor="amount">Amount *</Label>
-                  <div className="relative">
-                    <DollarSign className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <Input
-                      id="amount"
-                      name="amount"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      placeholder="0.00"
-                      value={formData.amount}
-                      onChange={handleChange}
-                      className="pl-10"
-                      required
-                    />
-                  </div>
-                </div>
+            <div className="space-y-2">
+              <Label htmlFor="category">Category</Label>
+              <Select
+                id="category"
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
+                <option value="">Select a category</option>
+                {categories.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </Select>
+            </div>
 
-                
-                <div className="space-y-2">
-                  <Label htmlFor="date">Date</Label>
-                  <div className="relative">
-                    <Calendar className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <Input
-                      id="date"
-                      name="date"
-                      type="date"
-                      value={formData.date}
-                      onChange={handleChange}
-                      className="pl-10"
-                      required
-                    />
-                  </div>
-                </div>
+            <div className="space-y-2">
+              <Label htmlFor="notes">
+                Notes <span className="font-normal text-subtle-foreground">(optional)</span>
+              </Label>
+              <Textarea
+                id="notes"
+                name="notes"
+                placeholder="Anything worth remembering about this one"
+                value={formData.notes}
+                onChange={handleChange}
+                rows={3}
+              />
+            </div>
 
-                
-                <div className="space-y-2">
-                  <Label htmlFor="notes">Notes (Optional)</Label>
-                  <div className="relative">
-                    <FileText className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                    <textarea
-                      id="notes"
-                      name="notes"
-                      placeholder="Add any additional notes..."
-                      value={formData.notes}
-                      onChange={handleChange}
-                      rows={3}
-                      className="w-full pl-10 pr-4 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
-                    />
-                  </div>
-                </div>
-
-                
-                <div className="flex justify-end space-x-4">
-                  <Link href="/transactions">
-                    <Button type="button" variant="outline">
-                      Cancel
-                    </Button>
-                  </Link>
-                  <Button type="submit" disabled={isLoading}>
-                    {isLoading ? 'Adding...' : 'Add Transaction'}
-                  </Button>
-                </div>
-              </form>
-            </CardContent>
-          </Card>
-        </div>
-      </main>
-    </div>
+            <div className="flex flex-col-reverse gap-2 border-t pt-5 sm:flex-row sm:justify-end">
+              <Button asChild variant="outline">
+                <Link href="/transactions">Cancel</Link>
+              </Button>
+              <Button type="submit" disabled={isLoading}>
+                {isLoading && <Loader2 className="animate-spin" />}
+                {isLoading ? 'Adding…' : 'Add transaction'}
+              </Button>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }

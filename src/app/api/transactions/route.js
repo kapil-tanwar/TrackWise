@@ -17,13 +17,14 @@ export async function GET() {
 
     await dbConnect();
 
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findOne({ email: session.user.email }).select('_id').lean();
     if (!user) {
       return NextResponse.json({ message: 'User not found' }, { status: 404 });
     }
 
     const transactions = await Transaction.find({ userId: user._id })
-      .sort({ date: -1, createdAt: -1 });
+      .sort({ date: -1, createdAt: -1 })
+      .lean();
 
     return NextResponse.json(transactions);
   } catch (error) {

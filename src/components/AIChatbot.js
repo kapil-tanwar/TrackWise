@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { MessageCircle, X, Send, Sparkles, Loader2, RotateCcw } from 'lucide-react';
+import { X, Send, Sparkles, Loader2, RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -32,7 +32,7 @@ function renderMarkdown(text) {
       const items = [];
       while (i < lines.length && /^[\*\-]\s+/.test(lines[i])) {
         items.push(
-          <li key={i} className="ml-4 list-disc">
+          <li key={i} className="ml-4 list-disc marker:text-subtle-foreground">
             {inlineFormat(lines[i].replace(/^[\*\-]\s+/, ''))}
           </li>
         );
@@ -47,7 +47,7 @@ function renderMarkdown(text) {
       const items = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
         items.push(
-          <li key={i} className="ml-4 list-decimal">
+          <li key={i} className="ml-4 list-decimal marker:text-subtle-foreground">
             {inlineFormat(lines[i].replace(/^\d+\.\s+/, ''))}
           </li>
         );
@@ -168,56 +168,55 @@ export default function AIChatbot() {
     return (
       <Button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-6 right-6 rounded-full w-14 h-14 shadow-xl shadow-purple-500/20 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 border-none transition-transform hover:scale-105"
+        aria-label="Open TrackWise AI chat"
+        className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 h-11 px-4 gap-2.5 rounded-full shadow-[0_8px_30px_rgb(0,0,0,0.18)] hover:shadow-[0_8px_35px_rgba(217,119,6,0.3)] hover:scale-[1.03] active:scale-[0.98] transition-all duration-200 border border-primary/20 bg-primary text-primary-foreground sm:right-6 sm:bottom-6"
       >
-        <MessageCircle className="h-6 w-6 text-white" />
+        <span className="relative flex size-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+          <span className="relative inline-flex rounded-full size-2.5 bg-white" />
+        </span>
+        <Sparkles className="size-4 shrink-0" />
+        <span className="text-xs font-semibold tracking-wide">AI Assistant</span>
       </Button>
     );
   }
 
   return (
-    <Card ref={cardRef} className="fixed bottom-6 right-6 w-[340px] md:w-[420px] h-[520px] shadow-2xl flex flex-col border-purple-200 dark:border-purple-900 z-50">
+    <Card
+      ref={cardRef}
+      role="dialog"
+      aria-label="TrackWise AI chat"
+      className="pop-in fixed right-3 bottom-3 z-50 flex h-[min(34rem,calc(100dvh-1.5rem))] w-[calc(100vw-1.5rem)] max-w-[26rem] flex-col gap-0 overflow-hidden border-border-strong bg-popover/95 backdrop-blur-xl py-0 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.35)] sm:right-6 sm:bottom-6 ring-1 ring-white/10 rounded-2xl"
+    >
       {/* Header */}
-      <CardHeader className="p-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-t-lg flex flex-row items-center justify-between shrink-0">
-        <CardTitle className="text-base flex items-center gap-2">
-          <Sparkles className="h-4 w-4" />
+      <CardHeader className="flex shrink-0 flex-row items-center justify-between border-b px-4 py-3 bg-muted/30">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold tracking-tight">
+          <span className="flex size-6 items-center justify-center rounded-md bg-accent text-primary ring-1 ring-primary/20">
+            <Sparkles className="size-3.5" />
+          </span>
           TrackWise AI
         </CardTitle>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={clearChat}
-            title="Clear chat"
-            className="text-white hover:bg-white/20 h-8 w-8"
-          >
-            <RotateCcw className="h-4 w-4" />
+        <div className="flex items-center gap-0.5">
+          <Button variant="ghost" size="icon" onClick={clearChat} title="Clear chat" aria-label="Clear chat" className="size-8">
+            <RotateCcw />
           </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setIsOpen(false)}
-            className="text-white hover:bg-white/20 h-8 w-8"
-          >
-            <X className="h-4 w-4" />
+          <Button variant="ghost" size="icon" onClick={() => setIsOpen(false)} aria-label="Close chat" className="size-8">
+            <X />
           </Button>
         </div>
       </CardHeader>
 
       {/* Messages */}
-      <CardContent className="flex-1 p-4 overflow-y-auto bg-gray-50 dark:bg-gray-900 space-y-3 min-h-0">
+      <CardContent className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background/60 px-4 py-4" aria-live="polite">
         {messages.map((msg, idx) => (
           <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            {msg.role === 'assistant' && (
-              <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mr-2 mt-1 shrink-0">
-                <Sparkles className="h-3 w-3 text-white" />
-              </div>
-            )}
-            <div className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-sm ${
-              msg.role === 'user'
-                ? 'bg-blue-600 text-white rounded-tr-none'
-                : 'bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 border border-gray-100 dark:border-gray-700 rounded-tl-none shadow-sm'
-            }`}>
+            <div
+              className={`max-w-[88%] px-3.5 py-2.5 text-sm leading-relaxed ${
+                msg.role === 'user'
+                  ? 'rounded-2xl rounded-br-md bg-primary text-primary-foreground'
+                  : 'rounded-2xl rounded-bl-md border bg-card text-card-foreground shadow-[var(--shadow-1)]'
+              }`}
+            >
               {msg.role === 'assistant'
                 ? <div className="space-y-1">{renderMarkdown(msg.message)}</div>
                 : msg.message
@@ -228,13 +227,14 @@ export default function AIChatbot() {
 
         {isLoading && (
           <div className="flex justify-start">
-            <div className="w-6 h-6 rounded-full bg-gradient-to-br from-purple-500 to-blue-500 flex items-center justify-center mr-2 shrink-0">
-              <Sparkles className="h-3 w-3 text-white" />
-            </div>
-            <div className="bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-2xl rounded-tl-none px-4 py-3 flex items-center gap-1.5 shadow-sm">
-              <span className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-bounce [animation-delay:-0.3s]" />
-              <span className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-bounce [animation-delay:-0.15s]" />
-              <span className="w-1.5 h-1.5 bg-purple-500 rounded-full animate-bounce" />
+            <div className="flex items-center gap-1.5 rounded-2xl rounded-bl-md border bg-card px-4 py-3 shadow-[var(--shadow-1)]" role="status" aria-label="TrackWise AI is typing">
+              {[0, 1, 2].map((n) => (
+                <span
+                  key={n}
+                  className="size-1.5 rounded-full bg-muted-foreground"
+                  style={{ animation: 'typing 1.2s ease-in-out infinite', animationDelay: `${n * 0.15}s` }}
+                />
+              ))}
             </div>
           </div>
         )}
@@ -242,21 +242,21 @@ export default function AIChatbot() {
       </CardContent>
 
       {/* Input */}
-      <CardFooter className="p-3 bg-white dark:bg-gray-950 border-t shrink-0">
+      <CardFooter className="shrink-0 border-t bg-popover p-3">
         <form onSubmit={sendMessage} className="flex w-full gap-2">
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about your finances..."
-            className="flex-1 focus-visible:ring-purple-500 text-sm"
+            placeholder="Ask about your finances"
+            aria-label="Message"
+            className="flex-1 text-sm"
             disabled={isLoading}
           />
-          <Button type="submit" size="icon" disabled={!input.trim() || isLoading} className="bg-purple-600 hover:bg-purple-700 text-white shrink-0">
-            <Send className="h-4 w-4" />
+          <Button type="submit" size="icon" disabled={!input.trim() || isLoading} aria-label="Send message" className="shrink-0">
+            {isLoading ? <Loader2 className="animate-spin" /> : <Send />}
           </Button>
         </form>
       </CardFooter>
     </Card>
   );
 }
-

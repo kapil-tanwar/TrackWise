@@ -5,21 +5,99 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { 
-  DollarSign, 
-  Trophy, 
-  BarChart3,
-  Zap,
-  Target,
-  TrendingUp
-} from 'lucide-react';
-import { GiReceiveMoney } from 'react-icons/gi';
+import { Logo } from '@/components/logo';
+import { ArrowRight, ArrowLeftRight, BarChart3, Sparkles, Trophy } from 'lucide-react';
 import { PageLoading } from '@/components/loading';
 
+const FEATURES = [
+  {
+    icon: ArrowLeftRight,
+    title: 'Every transaction, in one place',
+    body: 'Log income and expenses with categories and notes, then search and filter your history.',
+  },
+  {
+    icon: BarChart3,
+    title: 'Trends you can read at a glance',
+    body: 'Monthly income against spending, and a category breakdown of where the money went.',
+  },
+  {
+    icon: Sparkles,
+    title: 'An advisor that knows your numbers',
+    body: 'Ask questions in plain language, or generate a monthly review of strengths and concerns.',
+  },
+  {
+    icon: Trophy,
+    title: 'Streaks that keep you logging',
+    body: 'Earn XP and achievements for staying consistent and keeping to your budget.',
+  },
+];
+
+const SAMPLE_ROWS = [
+  { label: 'Salary', date: '1 Oct', amount: '+₹58,000', income: true },
+  { label: 'Groceries', date: '3 Oct', amount: '−₹2,140', income: false },
+  { label: 'Metro pass', date: '4 Oct', amount: '−₹600', income: false },
+];
+
+function LedgerPreview() {
+  return (
+    <div
+      className="rise relative w-full max-w-md rounded-2xl border border-border-strong bg-card p-6 shadow-[var(--highlight),var(--shadow-3)]"
+      style={{ '--i': 3 }}
+      role="img"
+      aria-label="Sample TrackWise summary showing a monthly balance, a trend line and recent transactions"
+    >
+      <div className="flex items-start justify-between">
+        <div>
+          <p className="text-xs text-muted-foreground">Saved this month</p>
+          <p className="font-display num mt-1 text-[3.25rem] leading-none">₹42,380</p>
+        </div>
+        <span className="rounded-md bg-income-soft px-2 py-1 text-xs font-medium text-income">+18% vs Sep</span>
+      </div>
+
+      <svg viewBox="0 0 320 96" className="mt-6 h-24 w-full overflow-visible" aria-hidden="true">
+        {[24, 48, 72].map((y) => (
+          <line key={y} x1="0" x2="320" y1={y} y2={y} stroke="var(--border)" strokeDasharray="2 5" />
+        ))}
+        <path
+          pathLength="1"
+          className="draw"
+          d="M0 70 C40 66 60 50 100 54 S170 62 210 38 S280 22 320 14"
+          fill="none"
+          stroke="var(--income)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+        <path
+          pathLength="1"
+          className="draw"
+          style={{ animationDelay: '0.5s' }}
+          d="M0 58 C40 62 70 72 110 66 S180 52 220 60 S290 54 320 50"
+          fill="none"
+          stroke="var(--expense)"
+          strokeWidth="2"
+          strokeLinecap="round"
+        />
+      </svg>
+
+      <ul className="mt-5 divide-y border-t">
+        {SAMPLE_ROWS.map((row) => (
+          <li key={row.label} className="flex items-center justify-between py-3 text-sm">
+            <span className="flex items-baseline gap-3">
+              <span className="font-medium">{row.label}</span>
+              <span className="text-xs text-subtle-foreground">{row.date}</span>
+            </span>
+            <span className={`num font-medium ${row.income ? 'text-income' : 'text-expense'}`}>{row.amount}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-3 text-[0.6875rem] text-subtle-foreground">Sample data</p>
+    </div>
+  );
+}
+
 export default function Home() {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
 
   useEffect(() => {
@@ -33,135 +111,78 @@ export default function Home() {
   }
 
   if (status === 'authenticated') {
-    return <PageLoading text="Redirecting to dashboard..." />;
+    return <PageLoading text="Redirecting to dashboard…" />;
   }
 
   return (
-    <div className="min-h-screen bg-white dark:bg-gray-950">
-      <header className="w-full border-b border-gray-200/70 dark:border-gray-700 mb-12 md:mb-24 dark:bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity cursor-pointer">
-            <GiReceiveMoney className="h-6 w-6 md:h-7 md:w-7 text-gray-900 dark:text-white" />
-            <span className="text-base md:text-lg font-bold text-gray-900 dark:text-white">TrackWise</span>
-          </Link>
-          
-          <div className="flex items-center space-x-2 md:space-x-3">
-            <ThemeToggle />
-            <Link href="/login">
-              <Button variant="outline" className="h-8 px-3 md:h-9 md:px-4 text-sm ">Login</Button>
-            </Link>
-            <Link href="/register">
-              <Button className="h-8 px-3 md:h-9 md:px-4 text-sm">Get Started</Button>
-            </Link>
-          </div>
+    <div className="relative min-h-screen overflow-hidden bg-background">
+      <div className="surface-grid pointer-events-none absolute inset-x-0 top-0 h-[44rem]" aria-hidden="true" />
+
+      <header className="relative z-10 mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Logo />
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <ThemeToggle />
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/login">Log in</Link>
+          </Button>
+          <Button asChild size="sm">
+            <Link href="/register">Get started</Link>
+          </Button>
         </div>
       </header>
 
-      <main className="relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 py-8 md:py-16 lg:py-20">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-            <div className="order-2 lg:order-1">
-              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-black tracking-tight text-gray-900 dark:text-white leading-tight">
-                A easy way
-                <br />
-                for managing
-                <br />
-                <span className="relative inline-block">
-                  <span className="relative z-10">your savings</span>
-                  <span className="absolute inset-x-0 bottom-1 h-4 md:h-6 rounded-md bg-gradient-to-r from-blue-500 via-cyan-500 to-indigo-500 opacity-70"></span>
-                </span>
-              </h1>
-              <p className="mt-4 md:mt-6 text-base md:text-lg text-gray-600 dark:text-gray-300 max-w-xl">
-                Enhance your research with cutting-edge financial data and business-specific tools.
-              </p>
-              <div className="mt-6 md:mt-8">
+      <main className="relative z-10">
+        <section className="mx-auto grid w-full max-w-6xl items-center gap-14 px-4 pt-14 pb-20 sm:px-6 md:pt-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:pt-28 lg:pb-28">
+          <div>
+            <h1 className="rise font-display text-[3.25rem] leading-[1.02] text-foreground sm:text-[4.5rem] lg:text-[5.25rem]">
+              A calmer way to watch your money.
+            </h1>
+            <p className="rise mt-6 max-w-lg text-base leading-relaxed text-muted-foreground sm:text-lg" style={{ '--i': 1 }}>
+              Log what comes in and goes out, see where it all goes, and get a plain-language review of your month.
+            </p>
+            <div className="rise mt-9 flex flex-wrap items-center gap-3" style={{ '--i': 2 }}>
+              <Button asChild size="lg">
                 <Link href="/register">
-                  <Button className="bg-[#0F899B] hover:bg-emerald-600 text-white shadow-sm text-sm md:text-base px-6 py-2 md:px-8 md:py-3">Get started</Button>
+                  Create free account
+                  <ArrowRight />
                 </Link>
-              </div>
-            </div>
-
-            <div className="relative order-1 lg:order-2">
-              <div className="mx-auto lg:mx-0 lg:ml-auto w-full max-w-sm md:max-w-md">
-                <div className="rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 shadow-lg p-4 md:p-6 animate-float-in transition-transform duration-200 transform-gpu hover:scale-[1.1]">
-                  <div className="h-32 md:h-40 w-full bg-gradient-to-br from-emerald-200 to-emerald-400/60 dark:from-emerald-900/40 dark:to-emerald-700/20 rounded-lg flex items-end p-3 md:p-4">
-                    <div className="grid grid-cols-7 gap-1 md:gap-2 w-full">
-                      {[...Array(7)].map((_, i) => (
-                        <div key={i} className="bg-emerald-600/90 dark:bg-emerald-500/80 rounded-md" style={{ height: `${30 + i * 6}px` }} />
-                      ))}
-                    </div>
-                  </div>
-                  <div className="mt-4 md:mt-6 rounded-xl border border-gray-200 dark:border-gray-800 p-3 md:p-4 flex items-center justify-between">
-                    <span className="text-xs md:text-sm text-gray-600 dark:text-gray-300">Transfer was successful!</span>
-                    <span className="text-sm md:text-base font-semibold text-gray-900 dark:text-white">Amount=$154</span>
-                  </div>
-                </div>
-
-                {/* Collage cards - hidden on mobile, visible on larger screens */}
-                <div className="hidden md:block">
-                  <div className="absolute -bottom-16 -right-6 w-48 lg:w-56 xl:w-64 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 shadow-md p-3 lg:p-4 animate-float-in animation-delay-200 transition-transform duration-200 transform-gpu hover:scale-[1.1]">
-                    <div className="text-xs lg:text-sm text-gray-700 dark:text-gray-200 mb-2">SEC Data</div>
-                    <div className="flex items-center gap-3 lg:gap-4">
-                      <div className="h-16 w-16 lg:h-20 lg:w-20 rounded-full border-6 lg:border-8 border-emerald-500" />
-                      <div className="text-xs lg:text-sm text-gray-600 dark:text-gray-300">$1734k+</div>
-                    </div>
-                  </div>
-
-                  <div className="absolute top-2 -left-6 w-32 lg:w-40 xl:w-48 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 shadow-md p-3 lg:p-4 animate-float-in animation-delay-400 transition-transform duration-200 transform-gpu hover:scale-[1.1]">
-                    <div className="text-xs text-gray-600 dark:text-gray-300">Weekly Savings</div>
-                    <div className="mt-2 lg:mt-3 grid grid-cols-5 gap-1">
-                      {[8,14,20,12,18].map((h, i) => (
-                        <div key={i} className="bg-indigo-500/80 dark:bg-indigo-400/80 rounded" style={{ height: `${h}px` }} />
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="absolute top-28 -left-12 w-36 lg:w-44 xl:w-52 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 shadow-md p-3 lg:p-4 animate-float-in animation-delay-600 transition-transform duration-200 transform-gpu hover:scale-[1.1]">
-                    <div className="flex items-center gap-2 lg:gap-3">
-                      <div className="h-8 w-8 lg:h-10 lg:w-10 rounded-full bg-gradient-to-tr from-cyan-400 to-blue-600" />
-                      <div>
-                        <div className="text-xs text-gray-500 dark:text-gray-400">Goal Progress</div>
-                        <div className="h-1.5 lg:h-2 w-20 lg:w-28 bg-gray-200 dark:bg-gray-800 rounded overflow-hidden">
-                          <div className="h-1.5 lg:h-2 bg-emerald-500" style={{ width: '68%' }} />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="absolute -bottom-20 left-0 w-48 lg:w-64 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/90 dark:bg-gray-900/90 shadow-md p-4 lg:p-5 animate-float-in animation-delay-800 transition-transform duration-200 transform-gpu hover:scale-[1.1]">
-                    <div className="text-xs lg:text-sm font-medium text-gray-800 dark:text-gray-100">Spending Breakdown</div>
-                    <div className="mt-2 lg:mt-3 grid grid-cols-3 gap-2 lg:gap-3">
-                      {[60,34,22].map((v, i) => (
-                        <div key={i} className="text-center">
-                          <div className="mx-auto h-8 w-8 lg:h-10 lg:w-10 rounded-full border-3 lg:border-4" style={{ borderColor: i===0? '#10b981' : i===1? '#6366f1' : '#f59e0b' }} />
-                          <div className="mt-1 text-xs text-gray-500 dark:text-gray-400">{v}%</div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="absolute bottom-64 right-68 w-48 lg:w-56 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 shadow-lg p-3 lg:p-4 animate-float-in transition-transform duration-200 transform-gpu hover:scale-[1.1]" style={{ zIndex: 2 }}>
-                    <div className="text-xs lg:text-sm font-medium text-gray-800 dark:text-gray-100">Recent Activity</div>
-                    <div className="mt-2 lg:mt-3 space-y-1 lg:space-y-2 text-xs text-gray-600 dark:text-gray-300">
-                      <div className="flex items-center justify-between"><span>Transfer</span><span className="font-semibold text-emerald-600">+$250</span></div>
-                      <div className="flex items-center justify-between"><span>Coffee</span><span className="font-semibold text-rose-600">-$6</span></div>
-                      <div className="flex items-center justify-between"><span>Groceries</span><span className="font-semibold text-rose-600">-$42</span></div>
-                    </div>
-                  </div>
-
-                  <div className="absolute -top-10 right-10 w-40 lg:w-48 rounded-2xl border border-gray-200 dark:border-gray-800 bg-white/95 dark:bg-gray-900/95 shadow-md p-3 lg:p-4 animate-float-in animation-delay-400 transition-transform duration-200 transform-gpu hover:scale-[1.1]" style={{ zIndex: 3 }}>
-                    <div className="text-xs text-gray-600 dark:text-gray-300">Savings Rate</div>
-                    <div className="mt-2 lg:mt-3 flex items-center gap-2 lg:gap-3">
-                      <div className="h-10 w-10 lg:h-12 lg:w-12 rounded-full border-6 lg:border-8 border-emerald-500 border-t-transparent animate-spin-slow" />
-                      <div className="text-xs lg:text-sm font-semibold text-gray-900 dark:text-white">32%</div>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href="/login">Try the demo</Link>
+              </Button>
             </div>
           </div>
-        </div>
+
+          <div className="flex justify-center lg:justify-end">
+            <LedgerPreview />
+          </div>
+        </section>
+
+        <section className="mx-auto w-full max-w-6xl px-4 pb-24 sm:px-6 lg:px-8">
+          <div className="grid overflow-hidden rounded-2xl border bg-card sm:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((feature, i) => {
+              const Icon = feature.icon;
+              return (
+                <div
+                  key={feature.title}
+                  className={`p-6 ${i > 0 ? 'border-t sm:border-t-0' : ''} ${i % 2 === 1 ? 'sm:border-l' : ''} ${i === 2 ? 'sm:border-t lg:border-t-0' : ''} ${i === 3 ? 'sm:border-t lg:border-t-0' : ''} ${i > 0 ? 'lg:border-l' : ''}`}
+                >
+                  <Icon className="size-5 text-primary" />
+                  <h2 className="mt-4 text-sm font-semibold">{feature.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{feature.body}</p>
+                </div>
+              );
+            })}
+          </div>
+        </section>
       </main>
+
+      <footer className="relative z-10 border-t">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 py-6 text-xs text-subtle-foreground sm:px-6 lg:px-8">
+          <span>© {new Date().getFullYear()} TrackWise</span>
+          <span>Personal finance, simplified</span>
+        </div>
+      </footer>
     </div>
   );
 }

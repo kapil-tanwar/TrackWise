@@ -58,26 +58,29 @@ export async function GET() {
     const savings = totalIncome - totalExpenses;
 
 
+    // Fetch all transactions across the 6-month span in a single query
+    const allSixMonthTransactions = await Transaction.find({
+      userId: user._id,
+      date: { $gte: sixMonthsAgoStart, $lte: currentMonthEnd },
+    }).lean();
+
     const monthlyTrend = [];
     for (let i = 5; i >= 0; i--) {
       const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
-      
-      const monthTransactions = await Transaction.find({
-        userId: user._id,
-        date: {
-          $gte: monthStart,
-          $lte: monthEnd,
-        },
-      });
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999);
+      const startMs = monthStart.getTime();
+      const endMs = monthEnd.getTime();
 
-      const monthIncome = monthTransactions
-        .filter(t => t.type === 'income')
-        .reduce((sum, t) => sum + t.amount, 0);
+      let monthIncome = 0;
+      let monthExpenses = 0;
 
-      const monthExpenses = monthTransactions
-        .filter(t => t.type === 'expense')
-        .reduce((sum, t) => sum + t.amount, 0);
+      for (const t of allSixMonthTransactions) {
+        const tDate = new Date(t.date).getTime();
+        if (tDate >= startMs && tDate <= endMs) {
+          if (t.type === 'income') monthIncome += t.amount;
+          else if (t.type === 'expense') monthExpenses += t.amount;
+        }
+      }
 
       monthlyTrend.push({
         month: monthStart.toLocaleDateString('en-US', { month: 'short' }),

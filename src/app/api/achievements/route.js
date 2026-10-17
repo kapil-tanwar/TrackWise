@@ -15,13 +15,16 @@ export async function GET() {
 
     await dbConnect();
 
-    const user = await User.findOne({ email: session.user.email });
+    const user = await User.findOne({ email: session.user.email })
+      .select('_id level xp streak')
+      .lean();
     if (!user) {
       return NextResponse.json({ message: 'User not found' }, { status: 404 });
     }
 
     const achievements = await Achievement.find({ userId: user._id })
-      .sort({ earnedAt: -1 });
+      .sort({ earnedAt: -1 })
+      .lean();
 
     const userStats = {
       level: user.level,

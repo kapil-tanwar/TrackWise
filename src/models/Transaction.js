@@ -39,6 +39,9 @@ const TransactionSchema = new mongoose.Schema({
   },
 });
 
+TransactionSchema.index({ userId: 1, date: -1 });
+TransactionSchema.index({ userId: 1, type: 1, date: -1 });
+
 TransactionSchema.pre('save', function(next) {
   this.updatedAt = Date.now();
   next();

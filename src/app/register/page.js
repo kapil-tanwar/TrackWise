@@ -7,11 +7,22 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { ThemeToggle } from '@/components/theme-toggle';
-import { Mail, Lock, Eye, EyeOff, User } from 'lucide-react';
+import { AuthShell, AuthLinkButton } from '@/components/auth-shell';
+import { Mail, Lock, Eye, EyeOff, User, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { GiReceiveMoney } from 'react-icons/gi';
+
+function PasswordToggle({ shown, onToggle }) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={shown ? 'Hide password' : 'Show password'}
+      className="absolute top-1/2 right-2 flex size-7 -translate-y-1/2 items-center justify-center rounded-md text-subtle-foreground hover:bg-muted hover:text-foreground"
+    >
+      {shown ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+    </button>
+  );
+}
 
 export default function RegisterPage() {
   const { status } = useSession();
@@ -83,131 +94,100 @@ export default function RegisterPage() {
     }
   };
 
+  const mismatch = formData.confirmPassword.length > 0 && formData.password !== formData.confirmPassword;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:bg-gray-950 dark:from-inherit dark:to-inherit">
-      {/* Navbar */}
-      <header className="w-full border-b border-gray-200/70 dark:border-gray-700 dark:bg-gray-900">
-        <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity cursor-pointer">
-            <GiReceiveMoney className="h-6 w-6 md:h-7 md:w-7 text-gray-900 dark:text-white" />
-            <span className="text-base md:text-lg font-bold text-gray-900 dark:text-white">TrackWise</span>
-          </Link>
-          <div className="flex items-center space-x-2 md:space-x-3">
-            <ThemeToggle />
-            <Link href="/login" className=''>
-              <div className="h-8 px-3 md:h-9 md:px-4 text-sm bg-[#0F899B] rounded-md flex items-center justify-center font-bold bg-gray-900 text-white dark:bg-[#0F899B]" >Login</div>
-            </Link>
+    <AuthShell cta={<AuthLinkButton href="/login">Sign in</AuthLinkButton>}>
+      <div className="mb-8">
+        <h1 className="font-display text-[2.5rem] leading-tight">Create your account</h1>
+        <p className="mt-1.5 text-sm text-muted-foreground">Start tracking your money in under a minute.</p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div className="space-y-2">
+          <Label htmlFor="name">Full name</Label>
+          <div className="relative">
+            <User className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input
+              id="name"
+              name="name"
+              type="text"
+              autoComplete="name"
+              placeholder="Your name"
+              value={formData.name}
+              onChange={handleChange}
+              className="pl-10"
+              required
+            />
           </div>
         </div>
-      </header>
-
-      <div className="flex items-center justify-center p-4 min-h-[calc(100vh-80px)]">
-      
-      <Card className="w-full max-w-md">
-        <CardHeader className="space-y-1">
-          <Link href="/" className="flex items-center justify-center mb-4 hover:opacity-80 transition-opacity cursor-pointer">
-            <GiReceiveMoney className="h-8 w-8 text-gray-900 dark:text-white" />
-          </Link>
-          <CardTitle className="text-2xl text-center">Create account</CardTitle>
-          <CardDescription className="text-center">
-            Sign up to start tracking your finances
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="name">Full Name</Label>
-              <div className="relative">
-                <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder="Enter your full name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="pl-10"
-                  required
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Enter your password"
-                  value={formData.password}
-                  onChange={handleChange}
-                  className="pl-10 pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
-                >
-                  {showPassword ? <EyeOff /> : <Eye />}
-                </button>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
-                <Input
-                  id="confirmPassword"
-                  name="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  placeholder="Confirm your password"
-                  value={formData.confirmPassword}
-                  onChange={handleChange}
-                  className="pl-10 pr-10"
-                  required
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3 top-3 h-4 w-4 text-gray-400 hover:text-gray-600"
-                >
-                  {showConfirmPassword ? <EyeOff /> : <Eye />}
-                </button>
-              </div>
-            </div>
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Creating account...' : 'Create account'}
-            </Button>
-          </form>
-          
-          <div className="text-center text-sm">
-            Already have an account?{' '}
-            <Link href="/login" className="text-[#0F899B] hover:underline">
-              Sign in
-            </Link>
+        <div className="space-y-2">
+          <Label htmlFor="email">Email</Label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={formData.email}
+              onChange={handleChange}
+              className="pl-10"
+              required
+            />
           </div>
-        </CardContent>
-      </Card>
-      </div>
-    </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="password">Password</Label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input
+              id="password"
+              name="password"
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Create a password"
+              value={formData.password}
+              onChange={handleChange}
+              className="pr-10 pl-10"
+              required
+            />
+            <PasswordToggle shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />
+          </div>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor="confirmPassword">Confirm password</Label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-subtle-foreground" />
+            <Input
+              id="confirmPassword"
+              name="confirmPassword"
+              type={showConfirmPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Repeat your password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              aria-invalid={mismatch || undefined}
+              className="pr-10 pl-10"
+              required
+            />
+            <PasswordToggle shown={showConfirmPassword} onToggle={() => setShowConfirmPassword(!showConfirmPassword)} />
+          </div>
+          {mismatch && <p className="text-xs text-destructive">Passwords don&apos;t match yet.</p>}
+        </div>
+        <Button type="submit" size="lg" className="w-full" disabled={isLoading}>
+          {isLoading && <Loader2 className="animate-spin" />}
+          {isLoading ? 'Creating account…' : 'Create account'}
+        </Button>
+      </form>
+
+      <p className="mt-8 text-center text-sm text-muted-foreground">
+        Already have an account?{' '}
+        <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </AuthShell>
   );
 }

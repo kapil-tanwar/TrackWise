@@ -1,117 +1,150 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Bell, X, AlertCircle, CheckCircle, Info, AlertTriangle } from 'lucide-react';
+import { Bell, AlertCircle, CheckCircle2, Info, AlertTriangle, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { cn } from '@/lib/utils';
+
+const SEVERITY = {
+  error: { icon: AlertCircle, tone: 'text-expense bg-expense-soft' },
+  warning: { icon: AlertTriangle, tone: 'text-warn bg-warn-soft' },
+  success: { icon: CheckCircle2, tone: 'text-income bg-income-soft' },
+  default: { icon: Info, tone: 'text-info bg-info-soft' },
+};
+
+// In-memory cache across navigation and duplicate mounts (desktop + mobile)
+let cachedNotifications = null;
+let lastFetchTime = 0;
+let inflightPromise = null;
+const CACHE_TTL_MS = 60 * 1000; // 1 minute
 
 export function Notifications() {
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState(cachedNotifications || []);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    // If cache is fresh, use it directly without a roundtrip
+    if (cachedNotifications && Date.now() - lastFetchTime < CACHE_TTL_MS) {
+      setNotifications(cachedNotifications);
+      return;
+    }
     fetchNotifications();
   }, []);
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = async (force = false) => {
+    if (!force && cachedNotifications && Date.now() - lastFetchTime < CACHE_TTL_MS) {
+      setNotifications(cachedNotifications);
+      return;
+    }
+
+    if (inflightPromise) {
+      const data = await inflightPromise;
+      if (data) setNotifications(data);
+      return;
+    }
+
     setLoading(true);
-    try {
-      const response = await fetch('/api/notifications');
-      const data = await response.json();
-      setNotifications(data);
-    } catch (error) {
-      console.error('Error fetching notifications:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    inflightPromise = fetch('/api/notifications')
+      .then(res => res.json())
+      .then(data => {
+        const list = Array.isArray(data) ? data : [];
+        cachedNotifications = list;
+        lastFetchTime = Date.now();
+        return list;
+      })
+      .catch(error => {
+        console.error('Error fetching notifications:', error);
+        return cachedNotifications || [];
+      })
+      .finally(() => {
+        inflightPromise = null;
+        setLoading(false);
+      });
 
-  const getSeverityIcon = (severity) => {
-    switch (severity) {
-      case 'error':
-        return <AlertCircle className="h-4 w-4 text-red-600" />;
-      case 'warning':
-        return <AlertTriangle className="h-4 w-4 text-yellow-600" />;
-      case 'success':
-        return <CheckCircle className="h-4 w-4 text-green-600" />;
-      default:
-        return <Info className="h-4 w-4 text-blue-600" />;
-    }
-  };
-
-  const getSeverityColor = (severity) => {
-    switch (severity) {
-      case 'error':
-        return 'border-red-200 bg-red-50 dark:bg-red-900/20 dark:border-red-800';
-      case 'warning':
-        return 'border-yellow-200 bg-yellow-50 dark:bg-yellow-900/20 dark:border-yellow-800';
-      case 'success':
-        return 'border-green-200 bg-green-50 dark:bg-green-900/20 dark:border-green-800';
-      default:
-        return 'border-blue-200 bg-blue-50 dark:bg-blue-900/20 dark:border-blue-800';
-    }
+    const result = await inflightPromise;
+    setNotifications(result);
   };
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" className="relative h-8 w-8 rounded-full">
-          <Bell className="h-4 w-4" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={`Notifications${notifications.length ? `, ${notifications.length} new` : ''}`}
+        >
+          <Bell className="size-[1.1rem]" />
           {notifications.length > 0 && (
-            <Badge 
-              variant="destructive" 
-              className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center p-0 text-xs"
-            >
-              {notifications.length}
-            </Badge>
+            <span className="absolute top-1.5 right-1.5 flex size-4 items-center justify-center rounded-full bg-primary text-[0.625rem] font-semibold text-primary-foreground ring-2 ring-sidebar">
+              {notifications.length > 9 ? '9+' : notifications.length}
+            </span>
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent className="w-80" align="end" forceMount>
-        <div className="flex items-center justify-between p-2 border-b">
-          <h3 className="font-semibold">Notifications</h3>
+      <DropdownMenuContent
+        className="w-[min(22rem,calc(100vw-1.5rem))] p-0 shadow-[0_20px_50px_rgba(0,0,0,0.3)] border-border-strong rounded-2xl overflow-hidden"
+        align="end"
+        side="bottom"
+        sideOffset={8}
+        collisionPadding={12}
+      >
+        <div className="flex items-center justify-between border-b px-4 py-3 bg-muted/40">
+          <h3 className="text-sm font-semibold tracking-tight">Notifications</h3>
           <Button
             variant="ghost"
             size="sm"
-            onClick={fetchNotifications}
+            onClick={(e) => {
+              e.preventDefault();
+              fetchNotifications(true);
+            }}
             disabled={loading}
+            className="-mr-1 h-7 text-xs gap-1.5 rounded-md"
           >
-            {loading ? '...' : 'Refresh'}
+            <RefreshCw className={cn('size-3.5', loading && 'animate-spin')} />
+            Refresh
           </Button>
         </div>
-        
+
         {notifications.length === 0 ? (
-          <div className="p-4 text-center text-gray-500 dark:text-gray-400">
-            No notifications
+          <div className="px-4 py-10 text-center">
+            <p className="text-sm font-medium">You&apos;re all caught up</p>
+            <p className="mt-1 text-xs text-muted-foreground">Budget alerts and tips will show up here.</p>
           </div>
         ) : (
-          <div className="max-h-96 overflow-y-auto">
-            {notifications.map((notification, index) => (
-              <DropdownMenuItem key={index} className="p-0">
-                <div className={`w-full p-3 border-l-4 ${getSeverityColor(notification.severity)}`}>
-                  <div className="flex items-start space-x-2">
-                    {getSeverityIcon(notification.severity)}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-900 dark:text-white">
-                        {notification.title}
-                      </p>
-                      <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                        {notification.message}
-                      </p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                        {new Date(notification.timestamp).toLocaleString()}
-                      </p>
-                    </div>
+          <div className="max-h-96 overflow-y-auto p-2 space-y-1">
+            {notifications.map((notification, index) => {
+              const { icon: Icon, tone } = SEVERITY[notification.severity] || SEVERITY.default;
+              return (
+                <DropdownMenuItem
+                  key={index}
+                  className="items-start gap-3 p-3 rounded-xl border border-transparent hover:border-border-strong hover:bg-accent/40 transition-colors"
+                  onSelect={(e) => e.preventDefault()}
+                >
+                  <span className={cn('mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-border', tone)}>
+                    <Icon className="size-4" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-foreground tracking-tight">{notification.title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{notification.message}</p>
+                    <p className="mt-1.5 text-[0.6875rem] font-medium text-subtle-foreground">
+                      {new Date(notification.timestamp).toLocaleString(undefined, {
+                        month: 'short',
+                        day: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </p>
                   </div>
-                </div>
-              </DropdownMenuItem>
-            ))}
+                </DropdownMenuItem>
+              );
+            })}
           </div>
         )}
       </DropdownMenuContent>

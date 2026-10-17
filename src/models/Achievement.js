@@ -28,4 +28,6 @@ const AchievementSchema = new mongoose.Schema({
   },
 });
 
+AchievementSchema.index({ userId: 1, earnedAt: -1 });
+
 export default mongoose.models.Achievement || mongoose.model('Achievement', AchievementSchema);

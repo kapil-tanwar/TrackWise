@@ -35,7 +35,7 @@ export async function GET() {
           $gte: currentMonthStart,
           $lte: currentMonthEnd,
         },
-      });
+      }).select('amount').lean();
 
       const totalExpenses = currentMonthExpenses.reduce((sum, t) => sum + t.amount, 0);
       const budgetUsedPercentage = (totalExpenses / user.budgetLimit) * 100;

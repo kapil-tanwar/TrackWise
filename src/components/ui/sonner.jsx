@@ -12,6 +12,13 @@ const Toaster = ({
     <Sonner
       theme={theme}
       className="toaster group"
+      toastOptions={{
+        style: {
+          borderRadius: "var(--radius-lg)",
+          boxShadow: "var(--shadow-3)",
+          fontSize: "0.8125rem",
+        },
+      }}
       style={
         {
           "--normal-bg": "var(--popover)",

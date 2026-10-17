@@ -1,35 +1,47 @@
 'use client';
 
-import { ClipLoader } from 'react-spinners';
+import { LogoMark } from '@/components/logo';
 
-export function Loading({ size = 40, color = '#3b82f6', text = 'Loading...' }) {
+function Spinner({ size = 20, className = '' }) {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[200px] space-y-4">
-      <ClipLoader size={size} color={color} />
-      <p className="text-gray-600 dark:text-gray-400 text-sm">{text}</p>
+    <svg
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      className={`animate-spin text-primary ${className}`}
+      fill="none"
+      role="status"
+      aria-label="Loading"
+    >
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.2" strokeWidth="2.5" />
+      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function Loading({ size = 28, text = 'Loading…' }) {
+  return (
+    <div className="flex min-h-[200px] flex-col items-center justify-center gap-3">
+      <Spinner size={size} />
+      <p className="text-sm text-muted-foreground">{text}</p>
     </div>
   );
 }
 
-export function PageLoading({ text = 'Loading...' }) {
+export function PageLoading({ text = 'Loading…' }) {
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-      <div className="text-center">
-        <ClipLoader size={60} color="#3b82f6" />
-        <p className="mt-4 text-gray-600 dark:text-gray-400">{text}</p>
+    <div className="flex min-h-screen items-center justify-center bg-background">
+      <div className="flex flex-col items-center gap-5">
+        <LogoMark className="size-10 animate-pulse" />
+        <div className="flex items-center gap-2.5 text-sm text-muted-foreground">
+          <Spinner size={16} />
+          <span>{text}</span>
+        </div>
       </div>
     </div>
   );
 }
 
-
-export function SimpleLoading({ text = 'Loading...' }) {
-  return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex items-center justify-center">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-blue-600 mx-auto"></div>
-        <p className="mt-4 text-gray-600 dark:text-gray-400">{text}</p>
-      </div>
-    </div>
-  );
+export function SimpleLoading({ text = 'Loading…' }) {
+  return <PageLoading text={text} />;
 }

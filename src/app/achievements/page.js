@@ -3,24 +3,26 @@
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { Navigation } from '@/components/navigation';
+import { AppShell } from '@/components/app-shell';
+import { PageHeader } from '@/components/page-header';
+import { EmptyState } from '@/components/empty-state';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
-import { 
-  Trophy, 
-  Star, 
-  Zap, 
+import {
+  Trophy,
+  Star,
+  Zap,
   Target,
   Award,
   Flame,
   TrendingUp,
   ShieldCheck,
   BarChart2,
-  CheckCircle2,
-  Lock
+  Lock,
 } from 'lucide-react';
 import { PageLoading } from '@/components/loading';
+import { cn } from '@/lib/utils';
 
 export default function AchievementsPage() {
   const { data: session, status } = useSession();
@@ -55,7 +57,7 @@ export default function AchievementsPage() {
   };
 
   if (status === 'loading' || loading) {
-    return <PageLoading text="Loading achievements..." />;
+    return <PageLoading text="Loading achievements…" />;
   }
 
   if (!session) {
@@ -84,238 +86,145 @@ export default function AchievementsPage() {
     return <Comp className={className} />;
   };
 
+  const available = [
+    { title: '7-Day Streak', description: 'Log transactions for 7 consecutive days', icon: '🔥', xpReward: 50, unlocked: achievements.some(a => a.title === '7-Day Streak') },
+    { title: '30-Day Streak', description: 'Log transactions for 30 consecutive days', icon: '🏆', xpReward: 200, unlocked: achievements.some(a => a.title === '30-Day Streak') },
+    { title: 'Level 5', description: 'Reach level 5', icon: '⭐', xpReward: 100, unlocked: achievements.some(a => a.title === 'Level 5') },
+    { title: 'Level 10', description: 'Reach level 10', icon: '🌟', xpReward: 300, unlocked: achievements.some(a => a.title === 'Level 10') },
+    { title: 'Budget Saver', description: 'Stay under budget for a month', icon: '💰', xpReward: 150, unlocked: false },
+    { title: 'Transaction Master', description: 'Log 100 transactions', icon: '📊', xpReward: 250, unlocked: false },
+  ];
+
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
-      <Navigation />
-      
-      <main className="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
-        <div className="px-4 py-6 sm:px-0">
-          <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 dark:text-[#0F899B]">
-              Achievements
-            </h1>
-            <p className="text-gray-600 dark:text-gray-400 mt-1">
-              Track your progress and unlock rewards
-            </p>
-          </div>
+    <AppShell>
+      <PageHeader title="Achievements" description="Track your progress and unlock rewards." />
 
-
-          {userStats && (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Current Level</CardTitle>
-                  <Trophy className="h-4 w-4 text-yellow-600" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-yellow-500">
-                    Level {userStats.level}
-                  </div>
-                  <div className="text-xs text-gray-600 dark:text-gray-400">
-                    {userStats.xp} total XP
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Current Streak</CardTitle>
-                  <Zap className="h-4 w-4 text-purple-400" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-purple-400">
-                    {userStats.streak} days
-                  </div>
-                  <div className="text-xs text-gray-600 dark:text-gray-400">
-                    Keep logging transactions!
-                  </div>
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                  <CardTitle className="text-sm font-medium">Progress to Next Level</CardTitle>
-                  <Target className="h-4 w-4 text-blue-300" />
-                </CardHeader>
-                <CardContent>
-                  <div className="text-2xl font-bold text-blue-400">
-                    {nextLevelXp} XP to go
-                  </div>
-                  <Progress value={(currentLevelXp / 100) * 100} className="mt-2" />
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-    
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Award className="h-5 w-5" />
-                Your Achievements
-              </CardTitle>
-              <CardDescription>
-                {achievements.length} achievement&apos;s unlocked
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {achievements.length === 0 ? (
-                <div className="text-center py-8">
-                  <Trophy className="h-16 w-16 text-gray-400 mx-auto mb-4" />
-                  <p className="text-gray-500 dark:text-gray-400 mb-4">
-                    No achievements unlocked yet
-                  </p>
-                  <p className="text-sm text-gray-600 dark:text-gray-300">
-                    Start logging transactions to unlock your first achievement!
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {achievements.map((achievement) => (
-                    <div
-                      key={achievement._id}
-                      className="p-4 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
-                    >
-                      <div className="flex items-start space-x-3">
-                        <div className="mt-0.5 p-2 rounded-md bg-gray-100 dark:bg-gray-800">
-                          <AchIcon icon={achievement.icon} className="h-4 w-4 text-gray-600 dark:text-gray-300" />
-                        </div>
-                        <div className="flex-1">
-                          <h3 className="font-semibold text-gray-900 dark:text-white">
-                            {achievement.title}
-                          </h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                            {achievement.description}
-                          </p>
-                          <div className="flex items-center justify-between mt-2">
-                            <Badge variant="secondary" className="text-xs">
-                              +{achievement.xpReward} XP
-                            </Badge>
-                            <span className="text-xs text-gray-500 dark:text-gray-400">
-                              {new Date(achievement.earnedAt).toLocaleDateString()}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card className="mt-6">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Star className="h-5 w-5" />
-                Available Achievements
-              </CardTitle>
-              <CardDescription>
-                Achievements you can still unlock
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {[
-                  {
-                    title: '7-Day Streak',
-                    description: 'Log transactions for 7 consecutive days',
-                    icon: '🔥',
-                    xpReward: 50,
-                    unlocked: achievements.some(a => a.title === '7-Day Streak'),
-                  },
-                  {
-                    title: '30-Day Streak',
-                    description: 'Log transactions for 30 consecutive days',
-                    icon: '🏆',
-                    xpReward: 200,
-                    unlocked: achievements.some(a => a.title === '30-Day Streak'),
-                  },
-                  {
-                    title: 'Level 5',
-                    description: 'Reach level 5',
-                    icon: '⭐',
-                    xpReward: 100,
-                    unlocked: achievements.some(a => a.title === 'Level 5'),
-                  },
-                  {
-                    title: 'Level 10',
-                    description: 'Reach level 10',
-                    icon: '🌟',
-                    xpReward: 300,
-                    unlocked: achievements.some(a => a.title === 'Level 10'),
-                  },
-                  {
-                    title: 'Budget Saver',
-                    description: 'Stay under budget for a month',
-                    icon: '💰',
-                    xpReward: 150,
-                    unlocked: false,
-                  },
-                  {
-                    title: 'Transaction Master',
-                    description: 'Log 100 transactions',
-                    icon: '📊',
-                    xpReward: 250,
-                    unlocked: false,
-                  },
-                ].map((achievement, index) => (
-                  <div
-                    key={index}
-                    className={`p-4 border rounded-lg transition-colors ${
-                      achievement.unlocked
-                        ? 'bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800'
-                        : 'hover:bg-gray-50 dark:hover:bg-gray-800'
-                    }`}
-                  >
-                    <div className="flex items-start space-x-3">
-                      <div className={`mt-0.5 p-2 rounded-md ${
-                        achievement.unlocked
-                          ? 'bg-green-100 dark:bg-green-900/30'
-                          : 'bg-gray-100 dark:bg-gray-800 opacity-50'
-                      }`}>
-                        {achievement.unlocked
-                          ? <AchIcon icon={achievement.icon} className="h-4 w-4 text-green-600 dark:text-green-400" />
-                          : <Lock className="h-4 w-4 text-gray-400" />
-                        }
-                      </div>
-                      <div className="flex-1">
-                        <h3 className={`font-semibold ${
-                          achievement.unlocked 
-                            ? 'text-green-900 dark:text-green-100' 
-                            : 'text-gray-900 dark:text-white'
-                        }`}>
-                          {achievement.title}
-                        </h3>
-                        <p className={`text-sm mt-1 ${
-                          achievement.unlocked 
-                            ? 'text-green-700 dark:text-green-300' 
-                            : 'text-gray-600 dark:text-gray-300'
-                        }`}>
-                          {achievement.description}
-                        </p>
-                        <div className="flex items-center justify-between mt-2">
-                          <Badge 
-                            variant={achievement.unlocked ? "default" : "secondary"} 
-                            className="text-xs"
-                          >
-                            +{achievement.xpReward} XP
-                          </Badge>
-                          {achievement.unlocked && (
-                            <Badge variant="outline" className="text-xs text-green-600">
-                              Unlocked
-                            </Badge>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
+      {userStats && (
+        <section aria-label="Your stats" className="rise mb-6 grid grid-cols-1 gap-4 md:grid-cols-3" style={{ '--i': 1 }}>
+          <Card className="gap-3">
+            <CardContent className="flex items-center gap-4">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-warn-soft text-warn"><Trophy className="size-5" /></span>
+              <div>
+                <p className="text-xs text-muted-foreground">Current level</p>
+                <p className="num text-2xl leading-tight font-semibold">Level {userStats.level}</p>
+                <p className="num text-xs text-subtle-foreground">{userStats.xp} total XP</p>
               </div>
             </CardContent>
           </Card>
-        </div>
-      </main>
-    </div>
+
+          <Card className="gap-3">
+            <CardContent className="flex items-center gap-4">
+              <span className="flex size-11 items-center justify-center rounded-xl bg-accent text-accent-foreground"><Zap className="size-5" /></span>
+              <div>
+                <p className="text-xs text-muted-foreground">Current streak</p>
+                <p className="num text-2xl leading-tight font-semibold">{userStats.streak} days</p>
+                <p className="text-xs text-subtle-foreground">Keep logging transactions</p>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="gap-3">
+            <CardContent>
+              <div className="flex items-baseline justify-between">
+                <p className="text-xs text-muted-foreground">Next level</p>
+                <p className="num text-xs text-subtle-foreground">{currentLevelXp} / 100 XP</p>
+              </div>
+              <p className="num mt-1 text-2xl leading-tight font-semibold">{nextLevelXp} XP to go</p>
+              <Progress value={(currentLevelXp / 100) * 100} aria-label="Progress to next level" className="mt-3" />
+            </CardContent>
+          </Card>
+        </section>
+      )}
+
+      <Card className="rise" style={{ '--i': 2 }}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Award className="size-4 text-primary" />
+            Unlocked
+          </CardTitle>
+          <CardDescription>
+            {achievements.length} {achievements.length === 1 ? 'achievement' : 'achievements'} earned
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {achievements.length === 0 ? (
+            <EmptyState
+              icon={Trophy}
+              title="Nothing unlocked yet"
+              description="Start logging transactions to earn your first achievement."
+            />
+          ) : (
+            <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+              {achievements.map((achievement) => (
+                <div
+                  key={achievement._id}
+                  className="rounded-xl border bg-surface p-4 hover:border-border-strong"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent text-accent-foreground">
+                      <AchIcon icon={achievement.icon} className="size-4" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-sm font-semibold">{achievement.title}</h3>
+                      <p className="mt-1 text-[0.8125rem] leading-snug text-muted-foreground">{achievement.description}</p>
+                      <div className="mt-3 flex items-center justify-between">
+                        <Badge variant="default">+{achievement.xpReward} XP</Badge>
+                        <span className="text-xs text-subtle-foreground">
+                          {new Date(achievement.earnedAt).toLocaleDateString()}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card className="rise mt-5" style={{ '--i': 3 }}>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Star className="size-4 text-primary" />
+            Available
+          </CardTitle>
+          <CardDescription>What you can still unlock.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+            {available.map((achievement, index) => (
+              <div
+                key={index}
+                className={cn(
+                  'rounded-xl border p-4',
+                  achievement.unlocked ? 'border-income/25 bg-income-soft' : 'bg-surface'
+                )}
+              >
+                <div className="flex items-start gap-3">
+                  <span
+                    className={cn(
+                      'flex size-9 shrink-0 items-center justify-center rounded-lg',
+                      achievement.unlocked ? 'bg-income-soft text-income' : 'bg-muted text-subtle-foreground'
+                    )}
+                  >
+                    {achievement.unlocked
+                      ? <AchIcon icon={achievement.icon} className="size-4" />
+                      : <Lock className="size-4" />}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-sm font-semibold">{achievement.title}</h3>
+                    <p className="mt-1 text-[0.8125rem] leading-snug text-muted-foreground">{achievement.description}</p>
+                    <div className="mt-3 flex items-center justify-between">
+                      <Badge variant={achievement.unlocked ? 'income' : 'secondary'}>+{achievement.xpReward} XP</Badge>
+                      {achievement.unlocked && <span className="text-xs font-medium text-income">Unlocked</span>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+    </AppShell>
   );
 }
