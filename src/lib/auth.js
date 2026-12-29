@@ -20,7 +20,26 @@ export const authOptions = {
         }
 
         await dbConnect();
-        const user = await User.findOne({ email: credentials.email });
+        let user = await User.findOne({ email: credentials.email });
+
+        if (
+          !user &&
+          credentials.email === 'demo@trackwise.com' &&
+          credentials.password === 'demo1234'
+        ) {
+          const hashedPassword = await bcrypt.hash('demo1234', 12);
+          user = await User.create({
+            name: 'Demo User',
+            email: 'demo@trackwise.com',
+            password: hashedPassword,
+            currency: 'INR',
+            budgetLimit: 50000,
+            xp: 650,
+            level: 4,
+            streak: 7,
+            lastTransactionDate: new Date(),
+          });
+        }
 
         if (!user || !user.password) {
           return null;
