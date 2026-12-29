@@ -33,12 +33,13 @@ export default function LoginPage() {
       const result = await signIn('credentials', {
         email,
         password,
-        redirect: true,
-        callbackUrl: '/dashboard',
+        redirect: false,
       });
 
       if (result?.error) {
         toast.error('Invalid credentials');
+      } else if (result?.ok) {
+        router.replace('/dashboard');
       }
     } catch (error) {
       toast.error('An error occurred during login');
@@ -55,11 +56,12 @@ export default function LoginPage() {
       const result = await signIn('credentials', {
         email: 'demo@trackwise.com',
         password: 'demo1234',
-        redirect: true,
-        callbackUrl: '/dashboard',
+        redirect: false,
       });
       if (result?.error) {
         toast.error('Demo login failed. Please try again.');
+      } else if (result?.ok) {
+        router.replace('/dashboard');
       }
     } catch (error) {
       toast.error('An error occurred during demo login');
